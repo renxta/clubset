@@ -283,27 +283,79 @@ Crea una página que combine búsqueda, filtros y el componente del Ejercicio 1.
 
 ---
 
-## Setup para el candidato
+## Setup y Entrega
+
+### 1. Clonar el proyecto
 
 ```bash
-# Clonar el repo y entrar al proyecto
-git clone <repo-url>
+git clone https://github.com/Takeshi32/clubset.git
 cd clubset
-
-# Instalar dependencias
 npm install
-
-# Levantar el servidor de desarrollo
 npm run dev
-
-# La app estará en http://localhost:3000
 ```
 
-Los archivos relevantes para consultar durante la prueba:
-- `src/components/ui/index.tsx` — componentes UI reutilizables
-- `src/lib/player-card-theme.ts` — sistema de temas por posición
-- `src/lib/client-api.ts` — manejo de errores
-- `src/app/globals.css` — tokens CSS y animaciones
-- `src/app/menu/page.tsx` — ejemplo de página con cards y navegación
-- `src/app/buscador/page.tsx` — ejemplo de búsqueda y filtros
-- `src/app/login/page.tsx` — ejemplo de formulario con manejo de errores
+La app estará corriendo en `http://localhost:3000`.
+
+### 2. Crear tu rama de trabajo
+
+**Antes de empezar a codear**, crea una rama con tu nombre:
+
+```bash
+git checkout -b prueba/nombre-apellido
+```
+
+Ejemplo:
+
+```bash
+git checkout -b prueba/renata-quinteros
+git checkout -b prueba/nicolas-gomez
+```
+
+### 3. Desarrollar los ejercicios
+
+Trabaja normalmente en tu rama. Los archivos que debes crear son:
+
+- `src/components/PlayerMiniCard.tsx`
+- `src/app/notificaciones/page.tsx`
+- `src/app/jugadores/page.tsx`
+
+### 4. Verificar que compila
+
+Antes de subir, asegúrate de que el proyecto compila sin errores:
+
+```bash
+npm run build
+```
+
+### 5. Subir tu rama
+
+```bash
+git add .
+git commit -m "Prueba frontend - Tu Nombre"
+git push origin prueba/nombre-apellido
+```
+
+### 6. Crear un Pull Request
+
+1. Ir a **https://github.com/Takeshi32/clubset/pulls**
+2. Click en **"New pull request"**
+3. En **"compare"**, seleccionar tu rama (`prueba/nombre-apellido`)
+4. Crear el PR con título: **`Prueba Frontend - Tu Nombre`**
+
+> **⚠️ La rama `main` está protegida.** No se puede hacer push directo. Todo debe ir por Pull Request.
+
+---
+
+## Archivos de referencia
+
+Puedes consultar estos archivos durante la prueba para entender los patrones del proyecto:
+
+| Archivo | Qué contiene |
+|---|---|
+| `src/components/ui/index.tsx` | Componentes UI reutilizables (`PageHeader`, `GlowButton`, etc.) |
+| `src/lib/player-card-theme.ts` | Sistema de temas por posición de jugador |
+| `src/lib/client-api.ts` | Manejo de errores de API |
+| `src/app/globals.css` | Tokens CSS y animaciones |
+| `src/app/menu/page.tsx` | Ejemplo de página con cards y navegación |
+| `src/app/buscador/page.tsx` | Ejemplo de búsqueda y filtros |
+| `src/app/login/page.tsx` | Ejemplo de formulario con manejo de errores |
