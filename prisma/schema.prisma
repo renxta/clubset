@@ -1,0 +1,318 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PLAYER
+  ADMIN
+  VENUE
+}
+
+enum MatchStatus {
+  DRAFT
+  SCHEDULED
+  COMPLETED
+  CANCELED
+}
+
+enum JoinRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum InviteStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  FAILED
+  CANCELED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String?  @unique
+  phone        String?  @unique
+  passwordHash String?
+  role         UserRole @default(PLAYER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile      Profile?
+  teamsOwned   Team[]   @relation("TeamOwner")
+  memberships  TeamMember[]
+  matches      Match[]  @relation("MatchCreator")
+  requests     TeamJoinRequest[]
+  privateInvitesCreated PrivateMatchInvite[] @relation("InviteCreator")
+  comments        Comment[]        @relation("UserComments")
+  friendlyMatches FriendlyMatch[]  @relation("UserFriendlyMatches")
+  rematches       Rematch[]        @relation("UserRematches")
+}
+
+model Profile {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  displayName String
+  avatarUrl  String?
+  position   String?
+  playStyle  String?
+  level      Int?
+  age        Int?
+  heightCm   Int?
+  weightKg   Int?
+  preferredFoot String?
+  commune    String?
+  bio        String?
+  skills     Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  name        String
+  commune     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  ownerId     String
+
+  owner       User     @relation("TeamOwner", fields: [ownerId], references: [id])
+  members     TeamMember[]
+  requests    TeamJoinRequest[]
+  matchTeams  MatchTeam[]
+  privateInvitesReceived PrivateMatchInvite[]
+}
+
+model PrivateMatchInvite {
+  id            String      @id @default(cuid())
+  createdById   String?
+  invitedTeamId String
+  status        InviteStatus @default(PENDING)
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  createdBy   User? @relation("InviteCreator", fields: [createdById], references: [id])
+  invitedTeam Team  @relation(fields: [invitedTeamId], references: [id])
+  payments    PrivateMatchPayment[]
+}
+
+model PrivateMatchPayment {
+  id                String        @id @default(cuid())
+  inviteId          String
+  amount            Int
+  currency          String        @default("CLP")
+  status            PaymentStatus @default(PENDING)
+  provider          String        @default("transbank")
+  token             String?
+  buyOrder          String?
+  sessionId         String?
+  returnUrl         String?
+  responseCode      Int?
+  authorizationCode String?
+  paidAt            DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  invite PrivateMatchInvite @relation(fields: [inviteId], references: [id], onDelete: Cascade)
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  teamId    String
+  userId    String
+  role      String   @default("PLAYER")
+  createdAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+}
+
+model TeamJoinRequest {
+  id        String            @id @default(cuid())
+  teamId    String
+  userId    String
+  status    JoinRequestStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+}
+
+model Match {
+  id          String      @id @default(cuid())
+  title       String
+  location    String?
+  commune     String?
+  scheduledAt DateTime
+  status      MatchStatus @default(SCHEDULED)
+  createdById String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  createdBy   User       @relation("MatchCreator", fields: [createdById], references: [id])
+  teams       MatchTeam[]
+  comments    Comment[]
+  rematches   Rematch[]
+}
+
+model MatchTeam {
+  id      String @id @default(cuid())
+  matchId String
+  teamId  String
+  side    String?
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team  Team  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, teamId])
+}
+
+model Venue {
+  id          String   @id @default(cuid())
+  name        String
+  address     String?
+  commune     String?
+  imageUrl    String?
+  rating      Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  slots          VenueSlot[]
+  bookings       Booking[]
+  comments       Comment[]
+  friendlyMatches FriendlyMatch[]
+}
+
+model VenueSlot {
+  id        String   @id @default(cuid())
+  venueId   String
+  dayOfWeek Int      // 0=Sunday, 1=Monday, ..., 6=Saturday
+  startTime String   // "18:00"
+  endTime   String   // "19:30"
+  price     Int      // Price in CLP (e.g., 30000 = $30.000)
+  available Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  venue    Venue     @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  venueId   String
+  slotId    String?
+  matchId   String?
+  date      DateTime
+  status    String   @default("CONFIRMED") // CONFIRMED, CANCELED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  venue Venue      @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  slot  VenueSlot? @relation(fields: [slotId], references: [id])
+}
+
+// ----------------------------------------------------------------
+// Comments / Reviews
+// ----------------------------------------------------------------
+
+model Comment {
+  id        String   @id @default(cuid())
+  authorId  String
+  venueId   String?
+  matchId   String?
+  content   String
+  rating    Int?     // 1-5 star rating (for venue reviews)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author User   @relation("UserComments", fields: [authorId], references: [id], onDelete: Cascade)
+  venue  Venue? @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  match  Match? @relation(fields: [matchId], references: [id], onDelete: Cascade)
+}
+
+// ----------------------------------------------------------------
+// Seasons / Temporadas
+// ----------------------------------------------------------------
+
+model Season {
+  id        String   @id @default(cuid())
+  name      String   // e.g. "Temporada 2026"
+  year      Int
+  startDate DateTime
+  endDate   DateTime
+  status    String   @default("ACTIVE") // ACTIVE, FINISHED, UPCOMING
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ----------------------------------------------------------------
+// Friendly Matches / Amistosos
+// ----------------------------------------------------------------
+
+enum FriendlyMatchStatus {
+  OPEN
+  FULL
+  IN_PROGRESS
+  COMPLETED
+  CANCELED
+}
+
+model FriendlyMatch {
+  id          String              @id @default(cuid())
+  creatorId   String
+  venueId     String?
+  title       String?
+  commune     String?
+  date        DateTime
+  maxPlayers  Int                 @default(10)
+  description String?
+  status      FriendlyMatchStatus @default(OPEN)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  creator User   @relation("UserFriendlyMatches", fields: [creatorId], references: [id], onDelete: Cascade)
+  venue   Venue? @relation(fields: [venueId], references: [id])
+}
+
+// ----------------------------------------------------------------
+// Rematches / Revanchas
+// ----------------------------------------------------------------
+
+enum RematchStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+model Rematch {
+  id             String        @id @default(cuid())
+  requesterId    String
+  originalMatchId String
+  proposedDate   DateTime?
+  message        String?
+  status         RematchStatus @default(PENDING)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  requester     User  @relation("UserRematches", fields: [requesterId], references: [id], onDelete: Cascade)
+  originalMatch Match @relation(fields: [originalMatchId], references: [id], onDelete: Cascade)
+}
