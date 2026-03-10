@@ -1,0 +1,38 @@
+npm warn Unknown user config "ignoredBuiltDependencies". This will stop working in the next major version of npm.
+
+> clubset@0.1.0 lint
+> eslint
+
+
+C:\Users\renat\Documents\clubset\src\app\api\comments\route.ts
+  6:28  warning  'API_ERROR_CODES' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\renat\Documents\clubset\src\app\api\friendly-matches\route.ts
+  6:28  warning  'API_ERROR_CODES' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\renat\Documents\clubset\src\app\equipos\registro\page.tsx
+  3:8  warning  'Image' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\renat\Documents\clubset\src\app\jugadores\page.tsx
+  186:9  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\renat\Documents\clubset\src\app\jugadores\page.tsx:186:9
+  184 |
+  185 |     useEffect(() => {
+> 186 |         load();
+      |         ^^^^ Avoid calling setState() directly within an effect
+  187 |     }, []);
+  188 |
+  189 |     const unreadCount = notifications.filter((n) => !n.read).length;  react-hooks/set-state-in-effect
+
+C:\Users\renat\Documents\clubset\src\app\login\page.tsx
+  6:22  warning  'GradientText' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 5 problems (1 error, 4 warnings)
+

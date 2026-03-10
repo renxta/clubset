@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/session";
 import { badRequest, internalError, jsonError, zodMessage } from "@/lib/api";
-import { AUTH_ERROR_CODES, API_ERROR_CODES } from "@/lib/error-codes";
+import { AUTH_ERROR_CODES } from "@/lib/error-codes";
 
 const createSchema = z.object({
     venueId: z.string().optional(),

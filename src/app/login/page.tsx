@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { LogIn } from "lucide-react";
-import { PageHeader, GradientText, SponsorBar } from "@/components/ui";
+import { PageHeader, SponsorBar } from "@/components/ui";
 import { ApiClientError, throwApiError } from "@/lib/client-api";
 
 /* ------------------------------------------------------------------ */
