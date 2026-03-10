@@ -1,1 +1,0 @@
-npm warn Unknown user config "ignoredBuiltDependencies". This will stop working in the next major version of npm.
